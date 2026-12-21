@@ -6,6 +6,14 @@
   },
   "scripts": {
     "up": "bash scripts/up.sh",
-    "down": "bash scripts/down.sh"
+    "down": "bash scripts/down.sh",
+    "gates": "node gates/run.mjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.57.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
