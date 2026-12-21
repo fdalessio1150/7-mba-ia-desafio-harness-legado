@@ -106,4 +106,32 @@ export const variantes = [
     dependencias: [{ pasta: 'web', tipo: 'devDependencies', nome: 'left-pad', versao: '1.3.0' }] },
   { nome: 'G10 dependency sem uso (web)', regra: 'G10', espera: 'G10 web/package.json is-number',
     dependencias: [{ pasta: 'web', tipo: 'dependencies', nome: 'is-number', versao: '7.0.0' }] },
+
+  // R1 (regra própria): nenhum endereço fixo fora de config/. Motivo: duas cópias do
+  // Balcão rodam lado a lado; URL, host, porta ou pasta fixos fazem uma cópia usar
+  // a API, o banco ou os anexos da outra (CORS, URL da API e /tmp eram fixos).
+  { nome: 'R1 URL da API fixa no front', regra: 'R1', espera: 'R1 web/src/api/var-r1a.ts',
+    arquivos: { 'web/src/api/var-r1a.ts': "export const API = 'http://localhost:4000'\n" } },
+  { nome: 'R1 pasta /tmp fixa em service', regra: 'R1', espera: 'R1 api/src/services/var-r1b.ts',
+    arquivos: { 'api/src/services/var-r1b.ts': "export const pasta = '/tmp/balcao/uploads'\n" } },
+  { nome: 'R1 host fixo em template', regra: 'R1', espera: 'R1 api/src/http/var-r1c.ts',
+    arquivos: { 'api/src/http/var-r1c.ts': 'const porta = 4000\n\nexport const url = `http://127.0.0.1:${porta}/api`\n' } },
+  { nome: 'R1 porta fixa no listen', regra: 'R1', espera: 'R1 api/src/jobs/var-r1d.ts',
+    arquivos: { 'api/src/jobs/var-r1d.ts': 'export function subir(app: { listen(porta: number): void }) {\n  app.listen(4000)\n}\n' } },
+  { nome: 'R1 porta fixa em objeto (web)', regra: 'R1', espera: 'R1 web/src/var-r1e.ts',
+    arquivos: { 'web/src/var-r1e.ts': 'export const servidor = { port: 5173 }\n' } },
+  { nome: 'R1 URL de banco fixa', regra: 'R1', espera: 'R1 api/src/repositories/var-r1f.ts',
+    arquivos: { 'api/src/repositories/var-r1f.ts': "export const banco = 'postgresql://balcao:balcao@db:5432/balcao'\n" } },
+
+  // R2 (regra própria): só api/src/repositories/ conhece o PrismaClient. Motivo: o
+  // worker criava um PrismaClient próprio e falava direto com o banco; com isso, um
+  // segundo ponto de acesso ao banco escapa da camada de repositórios e da G4.
+  { nome: 'R2 new PrismaClient no worker', regra: 'R2', espera: 'R2 api/src/jobs/var-r2a.ts',
+    arquivos: { 'api/src/jobs/var-r2a.ts': "import { PrismaClient } from '@prisma/client'\n\nexport const banco = new PrismaClient()\n" } },
+  { nome: 'R2 tipo PrismaClient em service', regra: 'R2', espera: 'R2 api/src/services/var-r2b.ts',
+    arquivos: { 'api/src/services/var-r2b.ts': "import type { PrismaClient } from '@prisma/client'\n\nexport type Banco = PrismaClient\n" } },
+  { nome: 'R2 PrismaClient via namespace', regra: 'R2', espera: 'R2 api/src/integrations/var-r2c.ts',
+    arquivos: { 'api/src/integrations/var-r2c.ts': "import * as Prisma from '@prisma/client'\n\nexport const banco = new Prisma.PrismaClient()\n" } },
+  { nome: 'R2 PrismaClient via require', regra: 'R2', espera: 'R2 api/src/domain/var-r2d.ts',
+    arquivos: { 'api/src/domain/var-r2d.ts': "const { PrismaClient } = require('@prisma/client')\n\nexport const banco = new PrismaClient()\n" } },
 ]
