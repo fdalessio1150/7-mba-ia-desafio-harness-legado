@@ -1,0 +1,11 @@
+{
+  "name": "balcao",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "bash scripts/up.sh",
+    "down": "bash scripts/down.sh"
+  }
+}
