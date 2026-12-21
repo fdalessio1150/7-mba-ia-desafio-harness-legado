@@ -1,6 +1,6 @@
 import { API_URL } from '../config/env'
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
@@ -8,6 +8,11 @@ export class ApiError extends Error {
   ) {
     super(message)
   }
+}
+
+// Mensagem de um erro capturado em catch (o TypeScript o tipa como unknown).
+export function errorMessage(err: unknown) {
+  return err instanceof Error ? err.message : String(err)
 }
 
 export function getToken() {
