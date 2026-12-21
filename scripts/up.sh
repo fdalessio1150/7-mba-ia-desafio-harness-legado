@@ -87,6 +87,9 @@ say "subindo o front"
 start web web npm run dev
 node "$LIB/wait-http.mjs" "$WEB_URL" 60 || fail "o front não respondeu em $WEB_URL; veja $LOG_DIR/web.log"
 
+# 8. Hook de pre-commit (roda os gates antes de cada commit).
+git -C "$ROOT" config core.hooksPath .githooks
+
 cat <<INFO
 
 Balcão no ar (cópia $ROOT)
@@ -95,5 +98,6 @@ Balcão no ar (cópia $ROOT)
   Banco:   $DATABASE_URL (projeto docker compose $COMPOSE_PROJECT)
   Anexos:  $UPLOAD_DIR
   Logs:    $LOG_DIR
+  Hook:    pre-commit ativo (.githooks/pre-commit roda npm run gates)
 Para derrubar: npm run down
 INFO
